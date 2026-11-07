@@ -16,6 +16,7 @@ import { ALOC_WAEC_JAMB_PRACTICE_SUBJECTS, fetchPracticeYears } from '@/src/api/
 import { getProtectedPdf, type ProtectedPdfAsset } from '@/src/api/protectedPdfs';
 import { ProtectedResourceItem } from '@/src/components/igcse/ProtectedResourceItem';
 import { Button, Card, CenteredState, Field, Muted, Screen, SectionLabel, useKitTheme } from '@/src/components/ui/kit';
+import { prepareProtectedOpen } from '@/src/lib/protectedPdfAccess';
 import { useRequireRole } from '@/src/hooks/useRequireRole';
 import { formatDue, formatShortDate } from '@/src/lib/dates';
 
@@ -215,7 +216,7 @@ export default function StudentAssignmentScreen() {
         </>
       ) : null}
 
-      {data.kind === 'questions'
+      {(data.kind === 'questions' || data.kind === 'reading') && (data.questions?.length ?? 0) > 0
         ? (data.questions ?? []).map((q, i) => {
             const answer = answersById.get(q.id);
             const selected = draft[q.id]?.selected;
@@ -262,6 +263,30 @@ export default function StudentAssignmentScreen() {
                   />
                 )}
                 {graded && q.marking_guide ? <Muted>Model answer: {q.marking_guide}</Muted> : null}
+                {graded && answer?.is_correct === false && (q.review_label || q.review_page) ? (
+                  <TouchableOpacity
+                    onPress={() => {
+                      const resourceId = data.resource?.id;
+                      if (!resourceId) return;
+                      void prepareProtectedOpen(resourceId).then((opened) => {
+                        if (!opened.ok) return;
+                        router.push({
+                          pathname: '/igcse/pdf-reader',
+                          params: {
+                            localUri: opened.localUri,
+                            bookId: resourceId,
+                            title: data.resource?.title ?? 'Textbook',
+                            page: String(q.review_page || 1),
+                          },
+                        });
+                      });
+                    }}>
+                    <ThemedText style={{ color: t.tint, fontWeight: '700' }}>
+                      Review this section{q.review_label ? `: ${q.review_label}` : ''}
+                      {q.review_page ? ` · page ${q.review_page}` : ''}
+                    </ThemedText>
+                  </TouchableOpacity>
+                ) : null}
                 {answer?.feedback ? <Muted>Teacher: {answer.feedback}</Muted> : null}
               </Card>
             );
