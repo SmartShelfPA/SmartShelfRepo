@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react';
-import { useColorScheme as useRNColorScheme } from 'react-native';
+
+import { useColorSchemeStore } from '@/src/store/colorScheme';
 
 /**
- * To support static rendering, this value needs to be re-calculated on the client side for web
+ * Static rendering has to paint a known scheme first. After mount, this returns
+ * the saved choice (or the system scheme when the user has not picked one).
  */
-export function useColorScheme() {
-  const [hasHydrated, setHasHydrated] = useState(false);
+export function useColorScheme(): 'light' | 'dark' {
+  const scheme = useColorSchemeStore((s) => s.scheme);
+  const ready = useColorSchemeStore((s) => s.ready);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setHasHydrated(true);
+    setMounted(true);
+    void useColorSchemeStore.getState().hydrate();
   }, []);
 
-  const colorScheme = useRNColorScheme();
-
-  if (hasHydrated) {
-    return colorScheme;
+  if (!mounted || !ready) {
+    return 'light';
   }
 
-  return 'light';
+  return scheme;
 }

@@ -5,6 +5,7 @@ import { usePathname, useSegments } from 'expo-router';
 import { DesktopSearchOverlay } from '@/src/components/desktop/DesktopSearchOverlay';
 import { DesktopSidebar } from '@/src/components/desktop/DesktopSidebar';
 import { NowReadingBar } from '@/src/components/desktop/NowReadingBar';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useDesktopShortcuts } from '@/src/hooks/useDesktopShortcuts';
 import {
   isAuthPath,
@@ -17,14 +18,18 @@ import { useAuthStore } from '@/src/store/auth';
 
 const SCROLLBAR_STYLE_ID = 'smartshelf-always-visible-scrollbars';
 
-const SCROLLBAR_CSS = `
+function scrollbarCss(isDark: boolean) {
+  const thumb = isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.35)';
+  const thumbHover = isDark ? 'rgba(255, 255, 255, 0.6)' : 'rgba(0, 0, 0, 0.5)';
+  const track = isDark ? 'rgba(0, 0, 0, 0.35)' : 'rgba(0, 0, 0, 0.08)';
+  return `
   html {
     scrollbar-gutter: stable;
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.45) rgba(0, 0, 0, 0.35);
+    scrollbar-color: ${thumb} ${track};
   }
 
   *::-webkit-scrollbar {
@@ -34,27 +39,30 @@ const SCROLLBAR_CSS = `
   }
 
   *::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.35);
+    background: ${track};
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.45);
+    background-color: ${thumb};
     border-radius: 8px;
-    border: 2px solid rgba(0, 0, 0, 0.35);
+    border: 2px solid ${track};
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(255, 255, 255, 0.6);
+    background-color: ${thumbHover};
   }
 `;
+}
 
-function ensureDesktopScrollbarStyles() {
+function ensureDesktopScrollbarStyles(isDark: boolean) {
   if (typeof document === 'undefined') return;
-  if (document.getElementById(SCROLLBAR_STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = SCROLLBAR_STYLE_ID;
-  style.textContent = SCROLLBAR_CSS;
-  document.head.appendChild(style);
+  let style = document.getElementById(SCROLLBAR_STYLE_ID);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = SCROLLBAR_STYLE_ID;
+    document.head.appendChild(style);
+  }
+  style.textContent = scrollbarCss(isDark);
 }
 
 /**
@@ -70,13 +78,14 @@ export function DesktopShell({ children }: { children: ReactNode }) {
   const readerFocus = isReaderSegments(segments) || isReaderPath(pathname);
   const authRoute = isAuthSegments(segments) || isAuthPath(pathname);
   const showChrome = isWeb && desktop && authenticated && !authRoute;
+  const isDark = useColorScheme() !== 'light';
 
   useDesktopShortcuts(showChrome);
 
   useEffect(() => {
     if (!isWeb) return;
-    ensureDesktopScrollbarStyles();
-  }, [isWeb]);
+    ensureDesktopScrollbarStyles(isDark);
+  }, [isWeb, isDark]);
 
   if (!isWeb) {
     return <>{children}</>;
@@ -87,7 +96,7 @@ export function DesktopShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <View style={styles.app}>
+    <View style={[styles.app, { backgroundColor: isDark ? '#121212' : '#ffffff' }]}>
       <View style={styles.row}>
         {readerFocus ? null : <DesktopSidebar />}
         <View style={styles.main}>{children}</View>
@@ -108,7 +117,6 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     height: '100%',
-    backgroundColor: '#121212',
   },
   row: {
     flex: 1,

@@ -238,8 +238,15 @@ ALOC_REQUEST_TIMEOUT = float(os.getenv('ALOC_REQUEST_TIMEOUT', '15'))
 ALOC_EXAM_TYPE_WAEC = os.getenv('ALOC_EXAM_TYPE_WAEC', 'wassce')
 ALOC_EXAM_TYPE_JAMB = os.getenv('ALOC_EXAM_TYPE_JAMB', 'utme')
 
-# Practice shelf uses ALOC for WAEC/JAMB only (see learning/question_service.py).
-LEARNING_QUESTION_PROVIDER = os.getenv('LEARNING_QUESTION_PROVIDER', 'aloc')
+# Practice shelf. "auto" uses Sdash when SDASH_ACCESS_TOKEN is set, otherwise ALOC.
+# Force one source with LEARNING_QUESTION_PROVIDER=aloc or =sdash.
+LEARNING_QUESTION_PROVIDER = os.getenv('LEARNING_QUESTION_PROVIDER', 'auto')
+
+# SdashAPI past questions: https://www.sdashapi.com/docs
+# Token comes from the Sdash dashboard (Keys). Never put it in the Expo app.
+SDASH_API_BASE_URL = os.getenv('SDASH_API_BASE_URL', 'https://www.sdashapi.com/api').rstrip('/')
+SDASH_ACCESS_TOKEN = os.getenv('SDASH_ACCESS_TOKEN', '')
+SDASH_REQUEST_TIMEOUT = float(os.getenv('SDASH_REQUEST_TIMEOUT', '20'))
 
 QUESTION_CACHE_TTL_SECONDS = int(os.getenv('QUESTION_CACHE_TTL_SECONDS', '3600'))
 

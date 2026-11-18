@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { usePathname } from 'expo-router';
 
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { InstallAppBanner } from '@/src/components/InstallAppBanner';
 
 function ensureMeta(name: string, content: string) {
@@ -27,16 +28,17 @@ function ensureLink(rel: string, href: string) {
 /** Browser tab title, install metadata, and the service worker that caches the app shell. */
 export function WebAppShell() {
   const pathname = usePathname();
+  const scheme = useColorScheme();
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     document.title = 'SmartShelf';
-    ensureMeta('theme-color', '#000000');
+    ensureMeta('theme-color', scheme === 'dark' ? '#151718' : '#ffffff');
     ensureMeta('apple-mobile-web-app-title', 'SmartShelf');
     ensureLink('manifest', '/manifest.json');
     ensureLink('icon', '/favicon.png');
     ensureLink('apple-touch-icon', '/icon-192.png');
-  }, [pathname]);
+  }, [pathname, scheme]);
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof navigator === 'undefined') return;

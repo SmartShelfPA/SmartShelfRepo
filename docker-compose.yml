@@ -117,6 +117,10 @@ services:
       # WAEC/JAMB practice — local ALOC in Docker (override for hosted questions.aloc.com.ng).
       ALOC_API_BASE_URL: ${ALOC_API_BASE_URL:-http://aloc:8000/api/v2}
       ALOC_ACCESS_TOKEN: ${ALOC_ACCESS_TOKEN:-smartshelf-dev-token}
+      # Sdash past questions. Empty token keeps local practice on the bundled ALOC service.
+      SDASH_API_BASE_URL: ${SDASH_API_BASE_URL:-https://www.sdashapi.com/api}
+      SDASH_ACCESS_TOKEN: ${SDASH_ACCESS_TOKEN:-}
+      LEARNING_QUESTION_PROVIDER: ${LEARNING_QUESTION_PROVIDER:-auto}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       BUNDLED_IGCSE_EPUB_DIR: /app/bundled-igcse/epubs
       BUNDLED_IGCSE_MANIFEST: /app/bundled-igcse/manifest.json

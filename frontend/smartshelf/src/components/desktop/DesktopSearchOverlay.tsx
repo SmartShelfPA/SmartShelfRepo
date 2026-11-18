@@ -12,6 +12,8 @@ import { useRouter } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { ThemedText } from '@/components/themed-text';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useAuthStore } from '@/src/store/auth';
 import { useBooksStore } from '@/src/store/books';
 import { useDesktopChromeStore } from '@/src/store/desktopChrome';
 import { useNowReadingStore } from '@/src/store/nowReading';
@@ -38,7 +40,13 @@ export function DesktopSearchOverlay() {
   const closeSearch = useDesktopChromeStore((s) => s.closeSearch);
   const books = useBooksStore((s) => s.books);
   const recent = useNowReadingStore((s) => s.recent);
+  const role = useAuthStore((s) => s.user?.role);
   const [query, setQuery] = useState('');
+  const isDark = useColorScheme() !== 'light';
+  const panelBg = isDark ? '#1b1b1b' : '#FFFFFF';
+  const panelBorder = isDark ? '#333333' : '#E5E5E5';
+  const text = isDark ? '#ffffff' : '#11181C';
+  const muted = isDark ? '#8d8d8d' : '#687076';
 
   useEffect(() => {
     if (!open) setQuery('');
@@ -62,13 +70,30 @@ export function DesktopSearchOverlay() {
         ? `/igcse/reader/${item.bookId}`
         : '/downloads') as Href,
     }));
-    const all = [...DESTINATIONS, ...recentHits, ...bookHits];
+    const staffHits: Hit[] =
+      role === 'staff'
+        ? [
+            {
+              id: 'd-past',
+              title: 'WAEC & JAMB past questions',
+              subtitle: 'Browse papers and assign questions',
+              href: '/staff/past-questions',
+            },
+            {
+              id: 'd-assignments',
+              title: 'Assignments',
+              subtitle: 'Work set for your classes',
+              href: '/staff/assignments',
+            },
+          ]
+        : [];
+    const all = [...staffHits, ...DESTINATIONS, ...recentHits, ...bookHits];
     if (!q) return all.slice(0, 12);
     return all.filter(
       (hit) =>
         hit.title.toLowerCase().includes(q) || hit.subtitle.toLowerCase().includes(q)
     ).slice(0, 16);
-  }, [books, query, recent]);
+  }, [books, query, recent, role]);
 
   const go = (href: Href) => {
     closeSearch();
@@ -78,16 +103,18 @@ export function DesktopSearchOverlay() {
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={closeSearch}>
       <Pressable style={styles.backdrop} onPress={closeSearch}>
-        <Pressable style={styles.panel} onPress={() => undefined}>
-          <View style={styles.inputRow}>
-            <MaterialIcons name="search" size={22} color="#9a9a9a" />
+        <Pressable
+          style={[styles.panel, { backgroundColor: panelBg, borderColor: panelBorder }]}
+          onPress={() => undefined}>
+          <View style={[styles.inputRow, { borderBottomColor: panelBorder }]}>
+            <MaterialIcons name="search" size={22} color={muted} />
             <TextInput
               autoFocus
               value={query}
               onChangeText={setQuery}
               placeholder="Search books, subjects, WAEC, IGCSE…"
-              placeholderTextColor="#777"
-              style={styles.input}
+              placeholderTextColor={muted}
+              style={[styles.input, { color: text }]}
               autoCorrect={false}
               autoCapitalize="none"
             />
@@ -98,19 +125,19 @@ export function DesktopSearchOverlay() {
               style={styles.hit}
               onPress={() => go(hit.href)}
               activeOpacity={0.85}>
-              <MaterialIcons name="north-west" size={16} color="#8d8d8d" />
+              <MaterialIcons name="north-west" size={16} color={muted} />
               <View style={{ flex: 1 }}>
-                <ThemedText style={styles.hitTitle} numberOfLines={1}>
+                <ThemedText style={[styles.hitTitle, { color: text }]} numberOfLines={1}>
                   {hit.title}
                 </ThemedText>
-                <ThemedText style={styles.hitSub} numberOfLines={1}>
+                <ThemedText style={[styles.hitSub, { color: muted }]} numberOfLines={1}>
                   {hit.subtitle}
                 </ThemedText>
               </View>
             </TouchableOpacity>
           ))}
           {hits.length === 0 ? (
-            <ThemedText style={styles.empty}>No matches</ThemedText>
+            <ThemedText style={[styles.empty, { color: muted }]}>No matches</ThemedText>
           ) : null}
         </Pressable>
       </Pressable>
@@ -128,10 +155,8 @@ const styles = StyleSheet.create({
   panel: {
     width: '100%',
     maxWidth: 560,
-    backgroundColor: '#1b1b1b',
     borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: '#333',
     overflow: 'hidden',
     paddingBottom: 8,
   },
@@ -142,11 +167,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#333',
   },
   input: {
     flex: 1,
-    color: '#fff',
     fontSize: 16,
     paddingVertical: 6,
   },
@@ -157,7 +180,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  hitTitle: { color: '#fff', fontWeight: '700' },
-  hitSub: { color: '#8d8d8d', fontSize: 12, marginTop: 2 },
-  empty: { color: '#8d8d8d', padding: 16 },
+  hitTitle: { fontWeight: '700' },
+  hitSub: { fontSize: 12, marginTop: 2 },
+  empty: { padding: 16 },
 });

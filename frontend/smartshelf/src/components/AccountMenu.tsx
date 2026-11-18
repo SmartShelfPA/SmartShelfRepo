@@ -4,6 +4,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { ThemedText } from '@/components/themed-text';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { AppearanceSetting } from '@/src/components/AppearanceSetting';
 import { useAuthStore } from '@/src/store/auth';
 
 export type AccountMenuItem = {
@@ -35,6 +36,7 @@ export function AccountMenu({ visible, onClose, title, subtitle, extraItems = []
 
   const items: AccountMenuItem[] = [
     ...extraItems,
+    { id: 'password', label: 'Change password', icon: 'lock', href: '/change-password' },
     { id: 'tour', label: 'Show me around', icon: 'explore', onPress: openNavTutorial },
     { id: 'help', label: 'Help & feedback', icon: 'support-agent', href: '/feedback' },
     { id: 'privacy', label: 'Privacy & data', icon: 'privacy-tip', href: '/privacy-data' },
@@ -58,6 +60,7 @@ export function AccountMenu({ visible, onClose, title, subtitle, extraItems = []
         <Pressable style={[styles.sheet, { backgroundColor: sheetBg }]} onPress={() => {}}>
           {title ? <ThemedText type="subtitle">{title}</ThemedText> : null}
           {subtitle ? <ThemedText style={{ color: muted }}>{subtitle}</ThemedText> : null}
+          <AppearanceSetting />
           <View style={[styles.list, { borderColor }]}>
             {items.map((item) => (
               <TouchableOpacity

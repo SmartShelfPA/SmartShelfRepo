@@ -1,4 +1,4 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, type Theme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -14,6 +14,32 @@ import { WebAppShell } from '@/src/components/WebAppShell';
 import { ErrorBoundary } from '@/src/components/ErrorBoundary';
 import { installGlobalErrorHandlers } from '@/src/lib/errorReporter';
 
+const SmartLightTheme: Theme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: '#00C832',
+    background: '#ffffff',
+    card: '#ffffff',
+    text: '#11181C',
+    border: '#E5E5E5',
+    notification: '#00FF41',
+  },
+};
+
+const SmartDarkTheme: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: '#ffffff',
+    background: '#151718',
+    card: '#151718',
+    text: '#ECEDEE',
+    border: '#2A2A2A',
+    notification: '#00FF41',
+  },
+};
+
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   usePhonePortraitLock();
@@ -25,7 +51,7 @@ export default function RootLayout() {
   return (
     <ErrorBoundary>
     <SafeAreaProvider>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <ThemeProvider value={colorScheme === 'dark' ? SmartDarkTheme : SmartLightTheme}>
         <WebAppShell />
         <DesktopShell>
         <AuthBootstrap>
@@ -34,6 +60,7 @@ export default function RootLayout() {
           <Stack.Screen name="account-select" options={{ headerShown: false }} />
           <Stack.Screen name="login" options={{ headerShown: false }} />
           <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
+          <Stack.Screen name="change-password" options={{ headerShown: false }} />
           <Stack.Screen name="register" options={{ headerShown: false }} />
           <Stack.Screen name="register-parent" options={{ headerShown: false }} />
           <Stack.Screen name="parent-sign-in" options={{ headerShown: false }} />
@@ -61,7 +88,7 @@ export default function RootLayout() {
         <NavTutorial />
         </AuthBootstrap>
         </DesktopShell>
-        <StatusBar style="auto" />
+        <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
       </ThemeProvider>
     </SafeAreaProvider>
     </ErrorBoundary>

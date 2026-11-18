@@ -21,6 +21,7 @@ import { useProfileAvatar } from '@/src/hooks/useProfileAvatar';
 import { useAuthStore } from '@/src/store/auth';
 import { PricingTiersModal } from '@/components/pricing-tiers-modal';
 import { BillingPlanPickerModal } from '@/components/billing-plan-picker-modal';
+import { AppearanceSetting } from '@/src/components/AppearanceSetting';
 import type { PricingTier, PricingTierId } from '@/src/constants/pricingTiers';
 
 export default function ProfileScreen() {
@@ -121,7 +122,7 @@ export default function ProfileScreen() {
             },
             { label: 'PRICES', action: () => setShowPrices(true) },
             { label: 'MY BIO', action: () => Alert.alert('My Bio', 'Coming soon.') },
-            { label: 'CHANGE PASSWORD', action: () => Alert.alert('Change Password', 'Coming soon.') },
+            { label: 'CHANGE PASSWORD', action: () => router.push('/change-password') },
             { label: 'MY ACHIEVEMENTS', action: () => setShowAchievements(true) },
           ].map((item) => (
             <TouchableOpacity
@@ -133,6 +134,13 @@ export default function ProfileScreen() {
               <MaterialIcons name="chevron-right" size={20} color={textColor} />
             </TouchableOpacity>
           ))}
+        </View>
+
+        <ThemedText style={[styles.sectionLabel, { color: mutedTextColor }]}>
+          APPEARANCE
+        </ThemedText>
+        <View style={styles.appearance}>
+          <AppearanceSetting />
         </View>
 
         {/* ── Privacy & Data section ─────────────────────────────────────── */}
@@ -336,6 +344,9 @@ const styles = StyleSheet.create({
   actionList: {
     marginTop: 20,
     gap: 12,
+  },
+  appearance: {
+    marginTop: 20,
   },
   actionRow: {
     borderRadius: 12,

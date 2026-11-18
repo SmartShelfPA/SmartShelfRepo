@@ -7,11 +7,19 @@ from learning.models import QuestionCacheBatch
 from learning.services.normalize import normalize_question
 from learning.services.providers.aloc import AlocQuestionProvider
 from learning.services.providers.aloc_errors import AlocProviderError
+from learning.services.providers.base import BaseQuestionProvider
+from learning.services.providers.sdash import SdashQuestionProvider
 
 
-def get_provider_for_exam(exam_type: str) -> AlocQuestionProvider:
-    """WAEC/JAMB practice questions are sourced from the ALOC adapter."""
+def get_provider_for_exam(exam_type: str) -> BaseQuestionProvider:
+    """WAEC/JAMB practice. Sdash is used when its token is set, unless ALOC is forced."""
     _ = exam_type
+    choice = (getattr(settings, "LEARNING_QUESTION_PROVIDER", "auto") or "auto").strip().lower()
+    token = (getattr(settings, "SDASH_ACCESS_TOKEN", "") or "").strip()
+    if choice == "aloc":
+        return AlocQuestionProvider()
+    if choice == "sdash" or token:
+        return SdashQuestionProvider()
     return AlocQuestionProvider()
 
 

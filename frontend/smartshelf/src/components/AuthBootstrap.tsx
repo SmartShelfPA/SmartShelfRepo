@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuthStore } from '@/src/store/auth';
 
 type Props = {
@@ -14,6 +15,7 @@ export function AuthBootstrap({ children }: Props) {
   const initialize = useAuthStore((s) => s.initialize);
   const isHydrating = useAuthStore((s) => s.isHydrating);
   const [isClient, setIsClient] = useState(Platform.OS !== 'web');
+  const isDark = useColorScheme() === 'dark';
 
   useEffect(() => {
     setIsClient(true);
@@ -22,13 +24,15 @@ export function AuthBootstrap({ children }: Props) {
 
   if (!isClient || isHydrating) {
     return (
-      <View style={styles.splash} accessibilityLabel="SmartShelf is loading">
+      <View
+        style={[styles.splash, { backgroundColor: isDark ? '#151718' : '#ffffff' }]}
+        accessibilityLabel="SmartShelf is loading">
         <Image
           source={require('@/assets/images/ss-logo.png')}
           style={styles.logo}
           resizeMode="contain"
         />
-        <Text style={styles.label}>Loading…</Text>
+        <Text style={[styles.label, { color: isDark ? '#ECEDEE' : '#11181C' }]}>Loading…</Text>
       </View>
     );
   }
@@ -41,7 +45,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#000',
   },
   logo: {
     width: 180,
@@ -49,7 +52,6 @@ const styles = StyleSheet.create({
   },
   label: {
     marginTop: 12,
-    color: '#FFFFFF',
     fontSize: 16,
   },
 });
